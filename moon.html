@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Moon: your savings goal, mapped to real moon cycles</title>
+<meta name="description" content="Set a savings goal and see exactly when you'll reach it, mapped to real new and full moon dates. Honest maths, real astronomy, no predictions.">
+<meta property="og:title" content="Money Moon: honest manifesting">
+<meta property="og:description" content="Your savings goal, mapped to real moon cycles. Real maths, real moon dates, no predictions.">
+<meta property="og:image" content="https://shana-portfolio-reqv.vercel.app/img/moon-preview.png">
+<meta property="og:url" content="https://shana-portfolio-reqv.vercel.app/moon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0C0E18;--panel:#141726;--card:#1B1F33;--line:#272C45;--line2:#3A4062;--text:#ECEAF4;--muted:#BAB7CC;--dim:#9491AB;--moon:#EDE6D2;--gold:#E3C27A;--mint:#7CE0B5;--bad:#F28B82}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1C2140 0%,var(--bg) 60%);background-color:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:17px;line-height:1.6;min-height:100vh}
+a{color:var(--gold)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+header a{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);text-decoration:none}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--gold);margin:24px 0 8px}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(40px,8.5vw,64px);line-height:1.02;letter-spacing:-0.02em;margin:0 0 14px}
+h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(22px,4.6vw,28px);line-height:1.2;margin:0 0 10px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:620px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.pills span{font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;color:var(--muted)}
+.panel{background:rgba(20,23,38,.92);border:1px solid var(--line);border-radius:18px;padding:24px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:block;font-size:15px;font-weight:500;margin:0 0 6px}
+.f input{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:13px 14px;color:var(--text);font:inherit}
+.f input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.f small{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:15px 24px;cursor:pointer;background:var(--gold);color:#1A1608;margin-top:18px}
+.ghost{font:inherit;font-size:15px;font-weight:500;background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:11px 18px;cursor:pointer}
+#err{color:var(--bad);margin:12px 0 0;min-height:0}
+#result{display:none}
+.big{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,5.4vw,36px);font-weight:600;line-height:1.15;margin:0 0 8px}
+.moons{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.m{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line2);position:relative;background:var(--card)}
+.m.fill{background:var(--moon);border-color:var(--moon);box-shadow:0 0 14px rgba(237,230,210,.35)}
+.m.goal{background:var(--gold);border-color:var(--gold);box-shadow:0 0 18px rgba(227,194,122,.6)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat .v{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;line-height:1.1}
+.stat .k{font-size:14px;color:var(--dim);margin-top:4px}
+.cycle{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.cycle:first-of-type{border-top:0}
+.cycle .ic{width:26px;height:26px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.ic.new{background:var(--bg);border:2px solid var(--moon)}
+.ic.full{background:var(--moon)}
+.cycle b{display:block}
+.cycle .sm{color:var(--muted);font-size:15px}
+textarea{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:12px;color:var(--text);font:inherit;font-size:15px;margin-top:8px;resize:vertical}
+.ref{border:1px dashed var(--line2);border-radius:14px;padding:18px;margin-top:6px}
+.ref .tag{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;font-size:14px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a href="/">Shana Campbell</a>
+<a href="/#builds" style="font-family:Inter,sans-serif;font-weight:500;font-size:15px;color:var(--muted)">More builds →</a>
+</header>
+
+<main>
+<p class="kicker">// money moon · honest manifesting</p>
+<h1>Set it on the new moon. Watch it grow.</h1>
+<p class="lead">Turn a money goal into a moon ritual you can actually keep. Tell me what you're saving for and I'll map it onto real moon dates: set an intention and an amount each new moon, and check in each full moon. The maths is real, the moon dates are real, and nothing here predicts your future.</p>
+<div class="pills"><span>real moon dates</span><span>real savings maths</span><span>no predictions</span><span>nothing saved online</span></div>
+
+<section class="panel" aria-labelledby="planTitle">
+<h2 id="planTitle">Your goal</h2>
+<div class="grid">
+<div class="f"><label for="gname">What are you saving for?</label><input id="gname" maxlength="40" placeholder="e.g. Emergency fund"></div>
+<div class="f"><label for="gamt">Goal amount (£)</label><input id="gamt" type="number" inputmode="decimal" min="1" placeholder="1000"></div>
+<div class="f"><label for="have">Already saved (£)</label><input id="have" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+<div class="f"><label for="per">Set aside each new moon (£)</label><input id="per" type="number" inputmode="decimal" min="0" placeholder="80"><small>A new moon comes about every 29.5 days, so this is roughly monthly.</small></div>
+<div class="f"><label for="rate">Savings interest (% a year)</label><input id="rate" type="number" inputmode="decimal" min="0" max="20" step="0.1" placeholder="0"><small>Optional. Use your account's AER if it pays interest.</small></div>
+<div class="f"><label for="dob">Date of birth (optional)</label><input id="dob" type="date"><small>Only for the reflection card. Stays on your device.</small></div>
+</div>
+<button class="btn" id="go" type="button">Map my money moons</button>
+<p id="err" role="alert"></p>
+</section>
+
+<section id="result" aria-live="polite">
+<div class="panel">
+<p class="kicker" style="margin-top:0" id="rKicker">// your money moon plan</p>
+<p class="big" id="headline"></p>
+<p style="color:var(--muted);margin:0" id="sub"></p>
+<div class="moons" id="moons" aria-hidden="true"></div>
+<div class="stats" id="stats"></div>
+<div class="row"><button class="btn" style="margin-top:0" id="share" type="button">Save my moon plan image</button><button class="ghost" id="edit" type="button">Change my numbers</button></div>
+</div>
+
+<div class="panel">
+<h2>Your next moons</h2>
+<p style="color:var(--muted);margin:0 0 8px">New moon: set your intention and move your amount. Full moon: check in and reflect. Your notes stay on this device.</p>
+<div id="cycles"></div>
+</div>
+
+<div class="panel" id="refPanel" hidden>
+<div class="ref">
+<p class="tag">For reflection, not prediction</p>
+<h2 id="lpTitle" style="margin-top:6px"></h2>
+<p style="color:var(--muted);margin:0" id="lpText"></p>
+<p style="color:var(--dim);font-size:14px;margin:12px 0 0">Your life path number comes from adding up the digits of your birth date. It's a traditional numerology idea, not a scientific one, so treat it as a journaling prompt, never a reason to make a money decision.</p>
+</div>
+</div>
+</section>
+
+<section style="margin-top:30px">
+<h2>How it works</h2>
+<details><summary>Where do the moon dates come from?</summary><p>They're calculated on your device using standard astronomical formulas (Jean Meeus, "Astronomical Algorithms"), accurate to within a few minutes, and shown in UK time.</p></details>
+<details><summary>How is the savings date worked out?</summary><p>Each new moon, your chosen amount is added. If you enter an interest rate, the balance grows by that rate spread across each moon cycle, compounding as it goes. Real interest depends on your account and can change.</p></details>
+<details><summary>Is this manifesting?</summary><p>It's the honest version. The ritual (intentions, check-ins, the moon rhythm) can help you stay consistent and motivated. The money arrives because you set it aside, and the plan shows exactly how.</p></details>
+<details><summary>Is my information saved?</summary><p>No. Everything runs on your device. Your intention notes are kept only in this browser so they're there when you come back.</p></details>
+</section>
+</main>
+
+<footer>
+Built by <a href="/">Shana Campbell</a> · Real maths, real moon dates, no predictions.<br>
+Education, not financial advice. Interest rates vary and aren't guaranteed. Check your savings account is protected by the FSCS.
+</footer>
+</div>
+
+<canvas id="cv" width="1080" height="1350" hidden></canvas>
+
+<script>
+// Meeus, Astronomical Algorithms ch. 49: true new/full moon times (main terms; accurate to a few minutes)
+function moonPhaseJDE(k) {
+  const T = k / 1236.85, d = Math.PI / 180;
+  let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T ** 3 + 0.00000000073 * T ** 4;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  const M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T - 0.00000011 * T ** 3) * d;
+  const Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T * T + 0.00001238 * T ** 3 - 0.000000058 * T ** 4) * d;
+  const F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T - 0.00000227 * T ** 3 + 0.000000011 * T ** 4) * d;
+  const O = (124.7746 - 1.56375588 * k + 0.0020672 * T * T + 0.00000215 * T ** 3) * d;
+  const full = Math.abs(k % 1) > 0.25;
+  const c = full
+    ? [-0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209, -0.00111, -0.00057, 0.00056, -0.00042, 0.00042, 0.00038, -0.00024, -0.00017]
+    : [-0.40720, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208, -0.00111, -0.00057, 0.00056, -0.00042, 0.00042, 0.00038, -0.00024, -0.00017];
+  jde += c[0] * Math.sin(Mp) + c[1] * E * Math.sin(M) + c[2] * Math.sin(2 * Mp) + c[3] * Math.sin(2 * F)
+    + c[4] * E * Math.sin(Mp - M) + c[5] * E * Math.sin(Mp + M) + c[6] * E * E * Math.sin(2 * M)
+    + c[7] * Math.sin(Mp - 2 * F) + c[8] * Math.sin(Mp + 2 * F) + c[9] * E * Math.sin(2 * Mp + M)
+    + c[10] * Math.sin(3 * Mp) + c[11] * E * Math.sin(M + 2 * F) + c[12] * E * Math.sin(M - 2 * F)
+    + c[13] * E * Math.sin(2 * Mp - M) + c[14] * Math.sin(O);
+  return jde;
+}
+const jdeToDate = jde => new Date((jde - 2440587.5) * 86400000 - 69000); // TT to UTC (approx. delta T)
+// upcoming phases after a date: returns [{type:'new'|'full', date}]
+function upcomingPhases(from, count) {
+  const yr = from.getUTCFullYear() + (from.getUTCMonth() + from.getUTCDate() / 31) / 12;
+  let k = Math.floor((yr - 2000) * 12.3685) - 2;
+  const out = [];
+  while (out.length < count) {
+    for (const off of [0, 0.5]) {
+      const dt = jdeToDate(moonPhaseJDE(k + off));
+      if (dt > from && out.length < count) out.push({type: off ? 'full' : 'new', date: dt});
+    }
+    k += 1;
+  }
+  return out;
+}
+
+const $ = id => document.getElementById(id);
+const CYCLE = 29.530588853;
+const ukDate = d => d.toLocaleDateString('en-GB', {timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'});
+const ukShort = d => d.toLocaleDateString('en-GB', {timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric'});
+const gbp = n => '£' + n.toLocaleString('en-GB', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem('moon-notes') || '{}'); } catch (e) {}
+const saveNotes = () => { try { localStorage.setItem('moon-notes', JSON.stringify(notes)); } catch (e) {} };
+
+// life path number with master numbers 11, 22, 33
+function lifePath(iso) {
+  const digits = iso.replace(/\D/g, '');
+  let n = [...digits].reduce((a, b) => a + Number(b), 0);
+  while (n > 9 && ![11, 22, 33].includes(n)) n = [...String(n)].reduce((a, b) => a + Number(b), 0);
+  return n;
+}
+const PROMPTS = {
+  1: 'The number of beginnings. Journal prompt: what money habit would you start if you fully trusted yourself?',
+  2: 'The number of partnership. Journal prompt: who could you share your money goals with, so you\'re not doing it alone?',
+  3: 'The number of expression. Journal prompt: what creative skill could you turn into extra savings?',
+  4: 'The number of foundations. Journal prompt: what simple system would make saving automatic for you?',
+  5: 'The number of change. Journal prompt: which spending habit are you ready to change this cycle?',
+  6: 'The number of care. Journal prompt: how does this goal look after you and the people you love?',
+  7: 'The number of reflection. Journal prompt: what do you really believe about money, and where did that belief come from?',
+  8: 'The number of abundance. Journal prompt: what does "enough" look like for you, in pounds and in feeling?',
+  9: 'The number of completion. Journal prompt: what money worry are you ready to let go of this cycle?',
+  11: 'A master number of intuition. Journal prompt: what is your gut telling you about your spending right now?',
+  22: 'A master number of building. Journal prompt: what long-term foundation is this goal the first brick of?',
+  33: 'A master number of giving. Journal prompt: how could reaching this goal let you support others?'
+};
+
+let plan = null;
+function build() {
+  $('err').textContent = '';
+  const name = $('gname').value.trim() || 'My goal';
+  const goal = parseFloat($('gamt').value), have = parseFloat($('have').value) || 0, per = parseFloat($('per').value) || 0;
+  const rate = Math.min(Math.max(parseFloat($('rate').value) || 0, 0), 20) / 100;
+  if (!(goal > 0)) { $('err').textContent = 'Enter how much you want to save.'; return; }
+  if (have >= goal) { $('err').textContent = 'You\'ve already reached that goal. Set a bigger one!'; return; }
+  if (!(per > 0) && !(rate > 0)) { $('err').textContent = 'Add an amount to set aside each new moon.'; return; }
+
+  const phases = upcomingPhases(new Date(), 260);
+  const news = phases.filter(p => p.type === 'new');
+  const ic = Math.pow(1 + rate, CYCLE / 365.25) - 1;
+  let bal = have, reached = -1, interest = 0;
+  const steps = [];
+  for (let i = 0; i < news.length && i < 120; i++) {
+    const before = bal;
+    bal = bal * (1 + ic); interest += bal - before;
+    bal += per;
+    steps.push({date: news[i].date, bal});
+    if (bal >= goal) { reached = i; break; }
+  }
+  plan = {name, goal, have, per, rate, steps, reached, interest, news, phases};
+  render();
+}
+
+function render() {
+  const p = plan;
+  if (p.reached < 0) {
+    $('headline').textContent = 'At this pace, ' + p.name + ' takes more than 120 moons (about 10 years).';
+    $('sub').textContent = 'Try a slightly bigger amount each new moon, or a smaller first goal. Small wins keep the ritual going.';
+  } else {
+    const n = p.reached + 1, when = p.steps[p.reached].date;
+    $('headline').textContent = gbp(p.goal) + ' for ' + p.name + ' by the new moon of ' + ukDate(when) + '.';
+    $('sub').textContent = 'That\'s ' + n + ' new moon' + (n > 1 ? 's' : '') + ' away, setting aside ' + gbp(p.per) + ' each time' + (p.rate > 0 ? ', with ' + (p.rate * 100).toFixed(1).replace(/\.0$/, '') + '% interest helping' : '') + '.';
+  }
+  const shown = Math.min(p.steps.length, 36);
+  let mh = '';
+  for (let i = 0; i < shown; i++) mh += '<span class="m ' + (i === p.reached ? 'goal' : 'fill') + '"></span>';
+  if (p.steps.length > 36) mh += '<span style="align-self:center;color:var(--dim)">+' + (p.steps.length - 36) + ' more</span>';
+  $('moons').innerHTML = mh;
+  const total = p.reached >= 0 ? p.steps[p.reached].bal : p.steps.at(-1).bal;
+  const yourMoney = p.have + p.per * (p.reached >= 0 ? p.reached + 1 : p.steps.length);
+  let sh = '<div class="stat"><div class="v">' + (p.reached >= 0 ? p.reached + 1 : '120+') + '</div><div class="k">new moons to go</div></div>';
+  sh += '<div class="stat"><div class="v">' + gbp(Math.round(yourMoney)) + '</div><div class="k">put in by you</div></div>';
+  if (p.rate > 0) sh += '<div class="stat"><div class="v">' + gbp(Math.round(p.interest)) + '</div><div class="k">added by interest</div></div>';
+  sh += '<div class="stat"><div class="v">' + gbp(Math.round(total)) + '</div><div class="k">balance at your goal moon</div></div>';
+  $('stats').innerHTML = sh;
+
+  // next 6 moons: new + full
+  const upcoming = p.phases.slice(0, 6);
+  let ch = '';
+  upcoming.forEach(ph => {
+    const key = ph.date.toISOString().slice(0, 10);
+    const idx = p.steps.findIndex(s => s.date.getTime() === ph.date.getTime());
+    if (ph.type === 'new') {
+      const bal = idx >= 0 ? p.steps[idx].bal : null;
+      ch += '<div class="cycle"><span class="ic new" aria-hidden="true"></span><div style="flex:1"><b>New moon · ' + esc(ukDate(ph.date)) + '</b><span class="sm">Set aside ' + gbp(p.per) + (bal != null ? ' · balance after: ' + gbp(Math.round(bal)) : '') + '</span>';
+      ch += '<label for="n' + key + '" style="position:absolute;left:-9999px">Intention for the new moon on ' + esc(ukDate(ph.date)) + '</label><textarea id="n' + key + '" data-key="' + key + '" placeholder="My intention this moon…">' + esc(notes[key] || '') + '</textarea></div></div>';
+    } else {
+      ch += '<div class="cycle"><span class="ic full" aria-hidden="true"></span><div style="flex:1"><b>Full moon · ' + esc(ukDate(ph.date)) + '</b><span class="sm">Check in: did you set your amount aside? What helped, and what got in the way?</span>';
+      ch += '<label for="n' + key + '" style="position:absolute;left:-9999px">Reflection for the full moon on ' + esc(ukDate(ph.date)) + '</label><textarea id="n' + key + '" data-key="' + key + '" placeholder="My full moon check-in…">' + esc(notes[key] || '') + '</textarea></div></div>';
+    }
+  });
+  $('cycles').innerHTML = ch;
+  $('cycles').querySelectorAll('textarea').forEach(t => t.addEventListener('input', () => { notes[t.dataset.key] = t.value; saveNotes(); }));
+
+  const dob = $('dob').value;
+  if (dob) {
+    const lp = lifePath(dob);
+    $('lpTitle').textContent = 'Life path ' + lp;
+    $('lpText').textContent = PROMPTS[lp] || '';
+    $('refPanel').hidden = false;
+  } else $('refPanel').hidden = true;
+
+  $('result').style.display = 'block';
+  $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// shareable 1080 x 1350 image
+async function shareImage() {
+  if (!plan) return;
+  try { await document.fonts.ready; } catch (e) {}
+  const cv = $('cv'), x = cv.getContext('2d'), W = 1080, H = 1350, M = 90;
+  const g = x.createRadialGradient(780, -80, 50, 780, -80, 1100); g.addColorStop(0, '#232A52'); g.addColorStop(1, '#0C0E18');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // stars
+  for (let i = 0; i < 70; i++) { const sx = (i * 197) % W, sy = (i * 389) % 700; x.fillStyle = 'rgba(237,230,210,' + (0.15 + (i % 5) * 0.08) + ')'; x.fillRect(sx, sy, 2, 2); }
+  x.fillStyle = '#E3C27A'; x.font = '500 30px "JetBrains Mono", monospace'; x.textAlign = 'left';
+  x.fillText('// MY MONEY MOON PLAN', M, 210);
+  x.fillStyle = '#ECEAF4'; x.font = '600 92px "Space Grotesk", sans-serif';
+  x.fillText(gbp(plan.goal), M, 350);
+  x.font = '500 46px "Space Grotesk", sans-serif'; x.fillStyle = '#BAB7CC';
+  x.fillText('for ' + plan.name.slice(0, 30), M, 420);
+  let y = 540;
+  x.fillStyle = '#ECEAF4'; x.font = '400 36px Inter, sans-serif';
+  if (plan.reached >= 0) {
+    x.fillText('by the new moon of', M, y); y += 56;
+    x.font = '600 50px Inter, sans-serif'; x.fillText(ukShort(plan.steps[plan.reached].date), M, y); y += 90;
+  } else { x.fillText('a long-term goal: 120+ moons', M, y); y += 110; }
+  // moons grid
+  const n = Math.min(plan.steps.length, 36), per = 9, r = 34, gap = 22;
+  for (let i = 0; i < n; i++) {
+    const cx = M + r + (i % per) * (2 * r + gap), cy = y + r + Math.floor(i / per) * (2 * r + gap);
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+    x.fillStyle = i === plan.reached ? '#E3C27A' : '#EDE6D2'; x.fill();
+  }
+  y += Math.ceil(n / per) * (2 * r + gap) + 50;
+  x.fillStyle = '#BAB7CC'; x.font = '400 32px Inter, sans-serif';
+  x.fillText(gbp(plan.per) + ' every new moon' + (plan.rate > 0 ? ' · ' + (plan.rate * 100).toFixed(1).replace(/\.0$/, '') + '% interest' : ''), M, Math.min(y, H - 250));
+  x.fillStyle = '#E3C27A'; x.fillRect(M, H - 190, W - 2 * M, 3);
+  x.fillStyle = '#ECEAF4'; x.font = '600 36px "Space Grotesk", sans-serif';
+  x.fillText('Map yours: shana-portfolio-reqv.vercel.app/moon', M, H - 130);
+  x.fillStyle = '#9491AB'; x.font = '400 26px Inter, sans-serif';
+  x.fillText('Real maths. Real moon dates. No predictions.', M, H - 88);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  const file = new File([blob], 'my-money-moon-plan.png', {type: 'image/png'});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'My Money Moon plan'}); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-money-moon-plan.png';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+$('go').addEventListener('click', build);
+$('share').addEventListener('click', shareImage);
+$('edit').addEventListener('click', () => document.querySelector('[aria-labelledby="planTitle"]').scrollIntoView({behavior: 'smooth'}));
+document.querySelectorAll('.f input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') build(); }));
+
+// show the next new moon in the intro
+try {
+  const nx = upcomingPhases(new Date(), 2).find(p => p.type === 'new');
+  if (nx) { const el = document.createElement('span'); el.textContent = 'next new moon: ' + ukShort(nx.date); document.querySelector('.pills').appendChild(el); }
+} catch (e) {}
+</script>
+</body>
+</html>
