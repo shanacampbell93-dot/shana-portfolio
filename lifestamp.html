@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Stamp: your birth chart and energy design in one reading</title>
+<meta name="description" content="Your full birth chart and Human Design energy chart, calculated from real planet positions at your moment of birth. Get your Life Stamp card.">
+<meta property="og:title" content="Life Stamp: your birth chart and energy design">
+<meta property="og:description" content="Real planet positions at your moment of birth. Astrology chart, energy type, numbers and a Life Stamp card to share.">
+<meta property="og:image" content="https://shana-portfolio-reqv.vercel.app/img/lifestamp-preview.png">
+<meta property="og:url" content="https://shana-portfolio-reqv.vercel.app/lifestamp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0C16;--panel:#13152A;--card:#1A1D36;--line:#262A4A;--line2:#3A3F68;--text:#EEEBF6;--muted:#BCB8D2;--dim:#9792B4;--moon:#EDE6D2;--gold:#E3C27A;--rust:#E08A6E;--bad:#F28B82}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 620px at 80% -10%,#262457 0%,var(--bg) 62%);background-color:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:17px;line-height:1.6;min-height:100vh}
+a{color:var(--gold)}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+header a{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);text-decoration:none}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--gold);margin:22px 0 8px}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(40px,8.5vw,66px);line-height:1.02;letter-spacing:-0.02em;margin:0 0 14px}
+h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(23px,4.8vw,30px);line-height:1.2;margin:0 0 10px}
+h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.25;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:640px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.pills span{font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;color:var(--muted)}
+.panel{background:rgba(19,21,42,.93);border:1px solid var(--line);border-radius:18px;padding:24px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:15px;font-weight:500;margin:0 0 6px}
+.f input,.f select{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:13px 14px;color:var(--text);font:inherit;min-height:50px}
+.f input:focus,.f select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.f small{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--muted);margin-top:10px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+.placeRow{display:flex;gap:8px}
+.placeRow input{flex:1}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:15px 24px;cursor:pointer;background:var(--gold);color:#1A1608}
+.ghost{font:inherit;font-size:15px;font-weight:500;background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:12px 16px;cursor:pointer;white-space:nowrap}
+#err{color:var(--bad);margin:12px 0 0}
+#placeNote{color:var(--mint,#7CE0B5);font-size:14px;margin-top:6px}
+#result{display:none}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile .k{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:600;line-height:1.2;margin-top:4px}
+.tile .s{font-size:13px;color:var(--muted)}
+@media(max-width:520px){.big3{grid-template-columns:1fr 1fr}.tile .v{font-size:19px}}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media(max-width:720px){.twocol{grid-template-columns:1fr}}
+svg text{font-family:'DejaVu Sans',Inter,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--dim);font-size:13px}
+td.g{font-family:'DejaVu Sans',sans-serif;color:var(--gold);width:28px}
+.reading{padding:14px 0;border-top:1px solid var(--line)}
+.reading:first-child{border-top:0;padding-top:4px}
+.reading p{margin:4px 0 0;color:var(--muted)}
+.tag{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips span{font-size:14px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:5px 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;font-size:14px;color:var(--dim)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a href="/">Shana Campbell</a>
+<a href="/#builds" style="font-family:Inter,sans-serif;font-weight:500;font-size:15px;color:var(--muted)">More builds →</a>
+</header>
+
+<main>
+<p class="kicker">// life stamp · birth chart + energy design</p>
+<h1>The sky at your first breath, read in full.</h1>
+<p class="lead">Your birth chart and your Human Design energy chart in one reading, worked out from where every planet actually was at the moment you were born. You get your Sun, Moon and Rising, your energy type and how you make decisions, your money style, and a Life Stamp card to keep or share.</p>
+<div class="pills"><span>real planet positions</span><span>astrology + human design</span><span>numerology</span><span>nothing stored</span></div>
+
+<section class="panel" aria-labelledby="formTitle">
+<h2 id="formTitle">Your birth details</h2>
+<div class="grid">
+<div class="f"><label for="nm">First name (for your card)</label><input id="nm" maxlength="24" autocomplete="given-name" placeholder="e.g. Shana"></div>
+<div class="f"><label for="bd">Date of birth</label><input id="bd" type="date" min="1900-01-01" max="2099-12-31"></div>
+<div class="f"><label for="bt">Time of birth</label><input id="bt" type="time"><label class="check"><input type="checkbox" id="noTime"> I don't know my birth time</label></div>
+</div>
+<div class="f" style="margin-top:14px"><label for="place">Place of birth</label>
+<div class="placeRow"><input id="place" placeholder="Town or city, e.g. Luton" autocomplete="off"><button class="ghost" id="findPlace" type="button">Find</button></div>
+<select id="placeSel" style="display:none;margin-top:8px" aria-label="Choose your place of birth"></select>
+<div id="placeNote" aria-live="polite"></div>
+<small>Used to find the right time zone (including summer time) and to work out your Rising sign and houses.</small></div>
+<button class="btn" id="go" type="button" style="margin-top:18px">Read my Life Stamp</button>
+<p id="err" role="alert"></p>
+</section>
+
+<section id="result" aria-live="polite">
+
+<div class="panel">
+<p class="kicker" style="margin-top:0">// your life stamp</p>
+<h2 id="hello"></h2>
+<p id="born" style="color:var(--muted);margin:0"></p>
+<div class="big3" id="summary"></div>
+<p id="timeWarn" style="color:var(--dim);font-size:14px;margin:0" hidden>No birth time, so Rising sign and houses are left out and your Moon could be a few degrees either side.</p>
+<div class="row"><button class="btn" id="share" type="button">Save my Life Stamp card</button>
+<label class="check" style="margin:0"><input type="checkbox" id="showDate"> Show birth date on card</label></div>
+</div>
+
+<div class="panel">
+<p class="kicker" style="margin-top:0">// 01 birth chart</p>
+<h2>Your birth chart</h2>
+<div class="twocol">
+<div><svg id="wheel" viewBox="0 0 360 360" role="img" aria-label="Birth chart wheel" style="width:100%;max-width:420px;display:block;margin:0 auto"></svg>
+<p style="color:var(--dim);font-size:13px;margin:6px 0 0" id="houseSys"></p></div>
+<div><table id="ptable"><thead><tr><th></th><th>Planet</th><th>Sign</th><th>House</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+
+<div class="panel"><h2>Your big three</h2><div id="big3read"></div></div>
+
+<div class="panel"><h2>Every planet, in plain English</h2><div id="planetRead"></div></div>
+
+<div class="panel"><p class="kicker" style="margin-top:0">// 02 money style</p><h2>How you earn, value and grow money</h2><div id="moneyRead"></div></div>
+
+<div class="panel"><h2>Key aspects</h2><p style="color:var(--muted);margin:0 0 6px">The tightest angles between your planets, where two parts of you work together or pull against each other.</p><div id="aspRead"></div></div>
+
+<div class="panel">
+<p class="kicker" style="margin-top:0">// 03 energy design</p>
+<h2>Your Human Design energy chart</h2>
+<div class="twocol">
+<div><svg id="body" viewBox="0 0 340 520" role="img" aria-label="Human Design bodygraph" style="width:100%;max-width:360px;display:block;margin:0 auto"></svg>
+<div class="legend"><span><i style="background:var(--moon)"></i>Personality (conscious)</span><span><i style="background:var(--rust)"></i>Design (body)</span><span><i style="background:var(--gold)"></i>Both</span></div></div>
+<div id="hdRead"></div>
+</div>
+</div>
+
+<div class="panel"><h2>Your centres</h2><div id="centreRead"></div></div>
+
+<div class="panel"><h2>Your channels and gates</h2><div id="chanRead"></div>
+<details style="border-bottom:0"><summary>All 26 activations</summary><table id="actTable" style="margin-top:10px"><thead><tr><th>Body</th><th>Personality</th><th>Design</th></tr></thead><tbody></tbody></table></details>
+</div>
+
+<div class="panel"><p class="kicker" style="margin-top:0">// 04 numbers and moon</p><h2>Your number and birth moon</h2><div id="numRead"></div></div>
+</section>
+
+<section style="margin-top:30px">
+<h2>How it works</h2>
+<details><summary>Is this a real calculation?</summary><p>Yes. The page works out where the Sun, Moon and every planet were at your exact moment of birth, using published astronomical formulas. I checked them against real sky events (eclipses, planet alignments and sign changes) and they land within a few hundredths of a degree.</p></details>
+<details><summary>What is Human Design?</summary><p>A modern system (from 1987) that blends astrology, the I Ching, the chakras and other traditions. It uses your birth moment and a second moment about 88 days earlier, when the Sun was 88 degrees back, to map 64 "gates" onto a body chart.</p></details>
+<details><summary>Why does my birth time matter?</summary><p>The Rising sign changes about every two hours and the Moon moves about half a degree an hour. Without a time you still get most of your chart, just not your Rising sign or houses.</p></details>
+<details><summary>Is my data saved?</summary><p>No. Everything is worked out on your device. The only thing sent anywhere is the place name you search, to a free place-finder (Open-Meteo) to get the map coordinates and time zone.</p></details>
+<details><summary>Should I make decisions from this?</summary><p>Use it as a mirror for reflection, not a prediction. Astrology and Human Design aren't scientifically proven to predict personality or the future. Never make money, health or legal decisions from a chart.</p></details>
+</section>
+</main>
+
+<footer>
+Built by <a href="/">Shana Campbell</a> · Also try <a href="/moon">Money Moon</a>.<br>
+For reflection and entertainment, not prediction or advice. Planet positions are calculated on your device.
+</footer>
+</div>
+
+<canvas id="cv" width="1080" height="1350" hidden></canvas>
+
+<script>
+// Life Stamp engine: geocentric tropical positions (Schlyter elements + perturbations,
+// Meeus true node), angles, Placidus houses, Human Design gates/channels.
+const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+const rev = x => ((x % 360) + 360) % 360;
+const sind = x => Math.sin(x * RAD), cosd = x => Math.cos(x * RAD);
+const atan2d = (y, x) => Math.atan2(y, x) * DEG;
+
+function jdFromDate(date) { return date.getTime() / 86400000 + 2440587.5; }
+function deltaT(year) { // seconds, rough polynomial (Espenak-Meeus), good enough here
+  const t = year - 2000;
+  if (year < 1900) return -2.5 + 0.08 * (year - 1900) * 0.3;
+  if (year < 1950) { const u = year - 1900; return -2.79 + 1.494119 * u - 0.0598939 * u * u + 0.0061966 * u ** 3 - 0.000197 * u ** 4; }
+  if (year < 1986) { const u = year - 1975; return 45.45 + 1.067 * u - u * u / 260 - u ** 3 / 718; }
+  if (year < 2005) return 63.86 + 0.3345 * t - 0.060374 * t * t;
+  return 64.69 + 0.2930 * (year - 2005) + 0.0036 * (year - 2005) ** 2 * 0.1;
+}
+
+function kepler(M, e) {
+  let E = M + e * DEG * sind(M) * (1 + e * cosd(M));
+  for (let i = 0; i < 30; i++) {
+    const dE = (E - e * DEG * sind(E) - M) / (1 - e * cosd(E));
+    E -= dE; if (Math.abs(dE) < 1e-9) break;
+  }
+  return E;
+}
+
+const EL = {
+  mercury: d => ({N: 48.3313 + 3.24587E-5 * d, i: 7.0047 + 5.00E-8 * d, w: 29.1241 + 1.01444E-5 * d, a: 0.387098, e: 0.205635 + 5.59E-10 * d, M: 168.6562 + 4.0923344368 * d}),
+  venus: d => ({N: 76.6799 + 2.46590E-5 * d, i: 3.3946 + 2.75E-8 * d, w: 54.8910 + 1.38374E-5 * d, a: 0.723330, e: 0.006773 - 1.302E-9 * d, M: 48.0052 + 1.6021302244 * d}),
+  mars: d => ({N: 49.5574 + 2.11081E-5 * d, i: 1.8497 - 1.78E-8 * d, w: 286.5016 + 2.92961E-5 * d, a: 1.523688, e: 0.093405 + 2.516E-9 * d, M: 18.6021 + 0.5240207766 * d}),
+  jupiter: d => ({N: 100.4542 + 2.76854E-5 * d, i: 1.3030 - 1.557E-7 * d, w: 273.8777 + 1.64505E-5 * d, a: 5.20256, e: 0.048498 + 4.469E-9 * d, M: 19.8950 + 0.0830853001 * d}),
+  saturn: d => ({N: 113.6634 + 2.38980E-5 * d, i: 2.4886 - 1.081E-7 * d, w: 339.3939 + 2.97661E-5 * d, a: 9.55475, e: 0.055546 - 9.499E-9 * d, M: 316.9670 + 0.0334442282 * d}),
+  uranus: d => ({N: 74.0005 + 1.3978E-5 * d, i: 0.7733 + 1.9E-8 * d, w: 96.6612 + 3.0565E-5 * d, a: 19.18171 - 1.55E-8 * d, e: 0.047318 + 7.45E-9 * d, M: 142.5905 + 0.011725806 * d}),
+  neptune: d => ({N: 131.7806 + 3.0173E-5 * d, i: 1.7700 - 2.55E-7 * d, w: 272.8461 - 6.027E-6 * d, a: 30.05826 + 3.313E-8 * d, e: 0.008606 + 2.15E-9 * d, M: 260.2471 + 0.005995147 * d})
+};
+
+function sunRect(d) {
+  const w = 282.9404 + 4.70935E-5 * d, e = 0.016709 - 1.151E-9 * d, M = rev(356.0470 + 0.9856002585 * d);
+  const E = kepler(M, e);
+  const xv = cosd(E) - e, yv = Math.sqrt(1 - e * e) * sind(E);
+  const v = atan2d(yv, xv), r = Math.hypot(xv, yv), lon = rev(v + w);
+  return {lon, r, x: r * cosd(lon), y: r * sind(lon), M, w};
+}
+
+function helio(name, d) {
+  const o = EL[name](d), M = rev(o.M), E = kepler(M, o.e);
+  const xv = o.a * (cosd(E) - o.e), yv = o.a * Math.sqrt(1 - o.e * o.e) * sind(E);
+  const v = atan2d(yv, xv), r = Math.hypot(xv, yv), vw = v + o.w;
+  const xh = r * (cosd(o.N) * cosd(vw) - sind(o.N) * sind(vw) * cosd(o.i));
+  const yh = r * (sind(o.N) * cosd(vw) + cosd(o.N) * sind(vw) * cosd(o.i));
+  const zh = r * sind(vw) * sind(o.i);
+  return {lon: atan2d(yh, xh), lat: atan2d(zh, Math.hypot(xh, yh)), r};
+}
+
+function geoFromHelio(h, s) {
+  const x = h.r * cosd(h.lat) * cosd(h.lon) + s.x, y = h.r * cosd(h.lat) * sind(h.lon) + s.y, z = h.r * sind(h.lat);
+  return {lon: rev(atan2d(y, x)), lat: atan2d(z, Math.hypot(x, y)), dist: Math.hypot(x, y, z)};
+}
+
+function moonPos(d, s) {
+  const N = 125.1228 - 0.0529538083 * d, i = 5.1454, w = 318.0634 + 0.1643573223 * d, a = 60.2666, e = 0.054900;
+  const M = rev(115.3654 + 13.0649929509 * d), E = kepler(M, e);
+  const xv = a * (cosd(E) - e), yv = a * Math.sqrt(1 - e * e) * sind(E);
+  const v = atan2d(yv, xv), vw = v + w;
+  const xh = cosd(N) * cosd(vw) - sind(N) * sind(vw) * cosd(i);
+  const yh = sind(N) * cosd(vw) + cosd(N) * sind(vw) * cosd(i);
+  const zh = sind(vw) * sind(i);
+  let lon = atan2d(yh, xh), lat = atan2d(zh, Math.hypot(xh, yh));
+  const Ms = s.M, Mm = M, Ls = Ms + s.w, Lm = Mm + w + N, D = Lm - Ls, F = Lm - N;
+  lon += -1.274 * sind(Mm - 2 * D) + 0.658 * sind(2 * D) - 0.186 * sind(Ms) - 0.059 * sind(2 * Mm - 2 * D)
+    - 0.057 * sind(Mm - 2 * D + Ms) + 0.053 * sind(Mm + 2 * D) + 0.046 * sind(2 * D - Ms) + 0.041 * sind(Mm - Ms)
+    - 0.035 * sind(D) - 0.031 * sind(Mm + Ms) - 0.015 * sind(2 * F - 2 * D) + 0.011 * sind(Mm - 4 * D);
+  lat += -0.173 * sind(F - 2 * D) - 0.055 * sind(Mm - F - 2 * D) - 0.046 * sind(Mm + F - 2 * D) + 0.033 * sind(F + 2 * D) + 0.017 * sind(2 * Mm + F);
+  return {lon: rev(lon), lat};
+}
+
+function trueNode(jde) {
+  const T = (jde - 2451545.0) / 36525;
+  const D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T;
+  const Mp = 134.9633964 + 477198.8675055 * T, F = 93.2720950 + 483202.0175233 * T;
+  const O = 125.0445479 - 1934.1362891 * T + 0.0020754 * T * T;
+  return rev(O - 1.4979 * sind(2 * (D - F)) - 0.1500 * sind(M) - 0.1226 * sind(2 * D) + 0.1176 * sind(2 * F) - 0.0801 * sind(2 * (Mp - F)));
+}
+
+function plutoHelio(d) {
+  const S = 50.03 + 0.033459652 * d, P = 238.95 + 0.003968789 * d;
+  const lon = 238.9508 + 0.00400703 * d - 19.799 * sind(P) + 19.848 * cosd(P) + 0.897 * sind(2 * P) - 4.956 * cosd(2 * P)
+    + 0.610 * sind(3 * P) + 1.211 * cosd(3 * P) - 0.341 * sind(4 * P) - 0.190 * cosd(4 * P) + 0.128 * sind(5 * P) - 0.034 * cosd(5 * P)
+    - 0.038 * sind(6 * P) + 0.031 * cosd(6 * P) + 0.020 * sind(S - P) - 0.010 * cosd(S - P);
+  const lat = -3.9082 - 5.453 * sind(P) - 14.975 * cosd(P) + 3.527 * sind(2 * P) + 1.673 * cosd(2 * P) - 1.051 * sind(3 * P)
+    + 0.328 * cosd(3 * P) + 0.179 * sind(4 * P) - 0.292 * cosd(4 * P) + 0.019 * sind(5 * P) + 0.100 * cosd(5 * P)
+    - 0.031 * sind(6 * P) - 0.026 * cosd(6 * P) + 0.011 * cosd(S - P);
+  const r = 40.72 + 6.68 * sind(P) + 6.90 * cosd(P) - 1.18 * sind(2 * P) - 0.03 * cosd(2 * P) + 0.15 * sind(3 * P) - 0.14 * cosd(3 * P);
+  return {lon, lat, r};
+}
+
+// date: JS Date (UTC instant). Returns longitudes in degrees (tropical, of date).
+function positions(date) {
+  const year = date.getUTCFullYear() + date.getUTCMonth() / 12;
+  const jde = jdFromDate(date) + deltaT(year) / 86400;
+  const d = jde - 2451543.5;
+  const s = sunRect(d);
+  const out = {sun: s.lon, moon: moonPos(d, s).lon};
+  // perturbations for Jupiter, Saturn, Uranus
+  const Mj = rev(19.8950 + 0.0830853001 * d), Ms = rev(316.9670 + 0.0334442282 * d), Mu = rev(142.5905 + 0.011725806 * d);
+  for (const p of ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']) {
+    const h = helio(p, d);
+    if (p === 'jupiter') h.lon += -0.332 * sind(2 * Mj - 5 * Ms - 67.6) - 0.056 * sind(2 * Mj - 2 * Ms + 21) + 0.042 * sind(3 * Mj - 5 * Ms + 21)
+      - 0.036 * sind(Mj - 2 * Ms) + 0.022 * cosd(Mj - Ms) + 0.023 * sind(2 * Mj - 3 * Ms + 52) - 0.016 * sind(Mj - 5 * Ms - 69);
+    if (p === 'saturn') {
+      h.lon += 0.812 * sind(2 * Mj - 5 * Ms - 67.6) - 0.229 * cosd(2 * Mj - 4 * Ms - 2) + 0.119 * sind(Mj - 2 * Ms - 3)
+        + 0.046 * sind(2 * Mj - 6 * Ms - 69) + 0.014 * sind(Mj - 3 * Ms + 32);
+      h.lat += -0.020 * cosd(2 * Mj - 4 * Ms - 2) + 0.018 * sind(2 * Mj - 6 * Ms - 49);
+    }
+    if (p === 'uranus') h.lon += 0.040 * sind(Ms - 2 * Mu + 6) + 0.035 * sind(Ms - 3 * Mu + 33) - 0.015 * sind(Mj - Mu + 20);
+    out[p] = geoFromHelio(h, s).lon;
+  }
+  out.pluto = geoFromHelio(plutoHelio(d), s).lon;
+  out.node = trueNode(jde);
+  return out;
+}
+
+function obliquity(date) { const d = jdFromDate(date) - 2451543.5; return 23.4393 - 3.563E-7 * d; }
+function gmst(date) { const jd = jdFromDate(date), T = (jd - 2451545) / 36525; return rev(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T); }
+
+// angles and Placidus houses (falls back to whole sign above ~66 deg latitude)
+function houses(date, lat, lon) {
+  const eps = obliquity(date), ramc = rev(gmst(date) + lon);
+  const mc = rev(atan2d(sind(ramc), cosd(ramc) * cosd(eps)));
+  const asc = rev(atan2d(cosd(ramc), -(sind(eps) * Math.tan(lat * RAD) + cosd(eps) * sind(ramc))));
+  const cusps = new Array(12);
+  cusps[0] = asc; cusps[9] = mc; cusps[6] = rev(asc + 180); cusps[3] = rev(mc + 180);
+  let system = 'Placidus';
+  const lam = R => rev(atan2d(sind(R), cosd(R) * cosd(eps)));
+  const cusp = (frac, above) => {
+    let R = ramc + (above ? frac * 90 : 180 - frac * 90);
+    for (let k = 0; k < 50; k++) {
+      const dec = Math.asin(sind(eps) * sind(lam(R))) * DEG;
+      const x = Math.tan(lat * RAD) * Math.tan(dec * RAD);
+      if (Math.abs(x) > 1) return null;
+      const AD = Math.asin(x) * DEG;
+      const Rn = above ? ramc + frac * (90 + AD) : ramc + 180 - frac * (90 - AD);
+      if (Math.abs(Rn - R) < 1e-7) { R = Rn; break; }
+      R = Rn;
+    }
+    return lam(R);
+  };
+  const c11 = cusp(1 / 3, true), c12 = cusp(2 / 3, true), c2 = cusp(2 / 3, false), c3 = cusp(1 / 3, false);
+  if (Math.abs(lat) > 66 || [c11, c12, c2, c3].some(c => c == null)) {
+    system = 'Whole sign';
+    const start = Math.floor(asc / 30) * 30;
+    for (let h = 0; h < 12; h++) cusps[h] = rev(start + 30 * h);
+  } else {
+    cusps[10] = c11; cusps[11] = c12; cusps[1] = c2; cusps[2] = c3;
+    cusps[4] = rev(c11 + 180); cusps[5] = rev(c12 + 180); cusps[7] = rev(c2 + 180); cusps[8] = rev(c3 + 180);
+  }
+  return {asc, mc, cusps, system};
+}
+function houseOf(lon, cusps) {
+  for (let h = 0; h < 12; h++) {
+    const a = cusps[h], b = cusps[(h + 1) % 12], span = rev(b - a);
+    if (rev(lon - a) < span) return h + 1;
+  }
+  return 1;
+}
+
+// ---------- Human Design ----------
+const GATE_ORDER = [41, 19, 13, 49, 30, 55, 37, 63, 22, 36, 25, 17, 21, 51, 42, 3, 27, 24, 2, 23, 8, 20, 16, 35, 45, 12, 15, 52, 39, 53, 62, 56, 31, 33, 7, 4, 29, 59, 40, 64, 47, 6, 46, 18, 48, 57, 32, 50, 28, 44, 1, 43, 14, 34, 9, 5, 26, 11, 10, 58, 38, 54, 61, 60];
+function gateOf(lon) {
+  const off = rev(lon - 302), idx = Math.floor(off / 5.625);
+  return {gate: GATE_ORDER[idx], line: Math.floor((off - idx * 5.625) / 0.9375) + 1};
+}
+const CENTRE_GATES = {
+  head: [64, 61, 63], ajna: [47, 24, 4, 17, 43, 11], throat: [62, 23, 56, 35, 12, 45, 33, 8, 31, 20, 16],
+  g: [1, 13, 25, 46, 2, 15, 10, 7], heart: [21, 40, 26, 51], spleen: [48, 57, 44, 50, 32, 28, 18],
+  sacral: [5, 14, 29, 59, 9, 3, 42, 27, 34], solar: [36, 22, 37, 6, 49, 55, 30], root: [53, 60, 52, 19, 39, 41, 58, 38, 54]
+};
+const GATE_CENTRE = {};
+for (const c in CENTRE_GATES) for (const g of CENTRE_GATES[c]) GATE_CENTRE[g] = c;
+const CHANNELS = [[64, 47, 'Abstraction'], [61, 24, 'Awareness'], [63, 4, 'Logic'], [17, 62, 'Acceptance'], [43, 23, 'Structuring'], [11, 56, 'Curiosity'],
+  [16, 48, 'the Wavelength'], [20, 57, 'the Brainwave'], [20, 10, 'Awakening'], [20, 34, 'Charisma'], [31, 7, 'the Alpha'], [8, 1, 'Inspiration'],
+  [33, 13, 'the Prodigal'], [45, 21, 'Money'], [35, 36, 'Transitoriness'], [12, 22, 'Openness'], [10, 57, 'Perfected Form'], [10, 34, 'Exploration'],
+  [25, 51, 'Initiation'], [2, 14, 'the Beat'], [15, 5, 'Rhythm'], [46, 29, 'Discovery'], [26, 44, 'Surrender'], [40, 37, 'Community'],
+  [27, 50, 'Preservation'], [34, 57, 'Power'], [59, 6, 'Intimacy'], [3, 60, 'Mutation'], [9, 52, 'Concentration'], [42, 53, 'Maturation'],
+  [18, 58, 'Judgment'], [28, 38, 'Struggle'], [32, 54, 'Transformation'], [19, 49, 'Synthesis'], [39, 55, 'Emoting'], [41, 30, 'Recognition']];
+const HD_BODIES = ['sun', 'earth', 'moon', 'northNode', 'southNode', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
+
+function hdActivations(p) {
+  const L = {sun: p.sun, earth: rev(p.sun + 180), moon: p.moon, northNode: p.node, southNode: rev(p.node + 180),
+    mercury: p.mercury, venus: p.venus, mars: p.mars, jupiter: p.jupiter, saturn: p.saturn, uranus: p.uranus, neptune: p.neptune, pluto: p.pluto};
+  const out = {};
+  for (const b of HD_BODIES) out[b] = gateOf(L[b]);
+  return out;
+}
+
+// find the moment the Sun was exactly 88 degrees behind its birth position
+function designDate(birth) {
+  const target = rev(positions(birth).sun - 88);
+  let t = new Date(birth.getTime() - 88.5 * 86400000);
+  for (let k = 0; k < 20; k++) {
+    let diff = rev(positions(t).sun - target); if (diff > 180) diff -= 360;
+    if (Math.abs(diff) < 1e-6) break;
+    t = new Date(t.getTime() - diff / 0.9856 * 86400000);
+  }
+  return t;
+}
+
+function humanDesign(birth) {
+  const dDate = designDate(birth);
+  const pers = hdActivations(positions(birth)), des = hdActivations(positions(dDate));
+  const gates = new Set([...Object.values(pers), ...Object.values(des)].map(a => a.gate));
+  const channels = CHANNELS.filter(([a, b]) => gates.has(a) && gates.has(b)).map(([a, b, n]) => ({a, b, name: n, ca: GATE_CENTRE[a], cb: GATE_CENTRE[b]}));
+  const defined = new Set(); channels.forEach(c => { defined.add(c.ca); defined.add(c.cb); });
+  // connectivity
+  const adj = {}; for (const c of Object.keys(CENTRE_GATES)) adj[c] = new Set();
+  channels.forEach(c => { adj[c.ca].add(c.cb); adj[c.cb].add(c.ca); });
+  const reach = (from) => { const seen = new Set([from]), st = [from]; while (st.length) { const x = st.pop(); for (const y of adj[x]) if (!seen.has(y)) { seen.add(y); st.push(y); } } return seen; };
+  const throatReach = reach('throat');
+  const motors = ['sacral', 'heart', 'solar', 'root'];
+  const motorToThroat = defined.has('throat') && motors.some(m => defined.has(m) && throatReach.has(m));
+  let type;
+  if (defined.size === 0) type = 'Reflector';
+  else if (defined.has('sacral')) type = motorToThroat ? 'Manifesting Generator' : 'Generator';
+  else type = motorToThroat ? 'Manifestor' : 'Projector';
+  let authority;
+  if (type === 'Reflector') authority = 'Lunar';
+  else if (defined.has('solar')) authority = 'Emotional';
+  else if (defined.has('sacral')) authority = 'Sacral';
+  else if (defined.has('spleen')) authority = 'Splenic';
+  else if (defined.has('heart')) authority = throatReach.has('heart') ? 'Ego Manifested' : 'Ego Projected';
+  else if (defined.has('g') && throatReach.has('g')) authority = 'Self-Projected';
+  else authority = 'Mental';
+  // definition: count connected groups of defined centres
+  const seen = new Set(); let groups = 0;
+  for (const c of defined) if (!seen.has(c)) { groups++; reach(c).forEach(x => seen.add(x)); }
+  const definition = ['None', 'Single', 'Split', 'Triple split', 'Quadruple split'][groups] || groups + ' splits';
+  const profile = pers.sun.line + '/' + des.sun.line;
+  const angle = ['4/1'].includes(profile) ? 'Juxtaposition' : (['5/1', '5/2', '6/2', '6/3'].includes(profile) ? 'Left Angle' : 'Right Angle');
+  return {type, authority, definition, profile, angle, defined: [...defined], channels, personality: pers, design: des, designDate: dDate, gates: [...gates],
+    cross: [pers.sun.gate, pers.earth.gate, des.sun.gate, des.earth.gate]};
+}
+
+function lifePath(y, m, d) {
+  let n = [...('' + y + m + d)].reduce((a, b) => a + +b, 0);
+  while (n > 9 && ![11, 22, 33].includes(n)) n = [...String(n)].reduce((a, b) => a + +b, 0);
+  return n;
+}
+
+
+const SIGNS = [
+  {n: 'Aries', g: '♈', el: 'Fire', mo: 'Cardinal', ruler: 'mars',
+    sun: 'You come alive when you start things. Your core drive is to act first and learn by doing, and you grow by finishing as boldly as you begin.',
+    moon: 'You need room to move and react. Feelings come fast and hot and pass quickly; you feel safest when you can do something about what you feel.',
+    rising: 'People meet you as direct, quick and brave. You lead with energy, and first impressions of you are usually "they get things moving".',
+    money: 'You earn best by initiating: launching, pitching, being first. Watch for impulse spending when you are restless.'},
+  {n: 'Taurus', g: '♉', el: 'Earth', mo: 'Fixed', ruler: 'venus',
+    sun: 'You are built for steady, lasting things. You trust what is real, slow-grown and tangible, and your strength is staying power.',
+    moon: 'Comfort is how you regulate: good food, familiar places, physical calm. You feel safe when life is stable and your body is looked after.',
+    rising: 'People meet you as calm, grounded and reliable, with a quiet sense of taste. You come across as someone who will not be rushed.',
+    money: 'Natural builder of security. Slow, consistent saving and owning real assets suit you better than fast bets.'},
+  {n: 'Gemini', g: '♊', el: 'Air', mo: 'Mutable', ruler: 'mercury',
+    sun: 'You are driven by curiosity and connection. You collect ideas, people and information, and you grow by turning that variety into something you can share.',
+    moon: 'You process feelings by talking and thinking them through. Boredom unsettles you; conversation and new input settle you.',
+    rising: 'People meet you as quick, witty and easy to talk to. You come across as bright, adaptable and always in the middle of something.',
+    money: 'Several income streams suit you: writing, teaching, selling, connecting. Track the small leaks, they add up.'},
+  {n: 'Cancer', g: '♋', el: 'Water', mo: 'Cardinal', ruler: 'moon',
+    sun: 'Your core drive is to protect and nurture what matters. Family, home and belonging fuel you, and you grow by caring for yourself as well as you care for others.',
+    moon: 'You feel deeply and remember everything. You need a safe base and people who are truly yours; home is your recharge point.',
+    rising: 'People meet you as warm, protective and a little guarded at first. Once trusted, you come across as deeply caring.',
+    money: 'Saving is emotional safety for you. A cushion fund and a secure home base matter more than status.'},
+  {n: 'Leo', g: '♌', el: 'Fire', mo: 'Fixed', ruler: 'sun',
+    sun: 'You are here to create and be seen doing it. Generosity, pride and heart drive you, and you grow by shining without needing permission.',
+    moon: 'You need warmth, appreciation and play. Feeling unseen hurts you more than most; being celebrated restores you.',
+    rising: 'People meet you as warm, confident and memorable. You have presence, and others often look to you to set the tone.',
+    money: 'You earn through visibility, creativity and leadership. Generosity is a gift; budget for it so it never drains you.'},
+  {n: 'Virgo', g: '♍', el: 'Earth', mo: 'Mutable', ruler: 'mercury',
+    sun: 'Your drive is to improve, refine and be useful. You see what others miss, and you grow by trusting that "good" is often good enough.',
+    moon: 'Order calms you. When feelings get big you reach for routines, lists and fixing things; you feel safe when life is organised.',
+    rising: 'People meet you as capable, observant and modest. You come across as the person who knows how things actually work.',
+    money: 'Excellent at systems: budgets, tracking, optimising. Your skill at detail is itself a paid service.'},
+  {n: 'Libra', g: '♎', el: 'Air', mo: 'Cardinal', ruler: 'venus',
+    sun: 'You are driven by balance, beauty and fairness. You see every side, and you grow by choosing a side when it matters.',
+    moon: 'Harmony settles you and conflict unsettles you. You feel safest in calm, beautiful spaces and good relationships.',
+    rising: 'People meet you as charming, diplomatic and stylish. You come across as easy to like and good at bringing people together.',
+    money: 'You earn well through partnerships, design and negotiation. Agree the money terms early, clearly, in writing.'},
+  {n: 'Scorpio', g: '♏', el: 'Water', mo: 'Fixed', ruler: 'pluto',
+    sun: 'Your drive is depth and truth. You are drawn to what is hidden and powerful, and you grow through transformation rather than avoidance.',
+    moon: 'You feel intensely and privately. Trust is everything; you need loyalty and the freedom to go deep without being judged.',
+    rising: 'People meet you as magnetic, private and perceptive. You come across as someone who sees straight through surface talk.',
+    money: 'Strong instinct for shared resources, investing and research. Know exactly where your money is and who has access.'},
+  {n: 'Sagittarius', g: '♐', el: 'Fire', mo: 'Mutable', ruler: 'jupiter',
+    sun: 'You are driven by meaning, freedom and growth. You need a bigger picture, and you grow by turning adventures into wisdom you can teach.',
+    moon: 'You need space, optimism and something to look forward to. Feeling trapped is your trigger; movement and learning restore you.',
+    rising: 'People meet you as open, funny and honest. You come across as an explorer with big ideas and no time for small thinking.',
+    money: 'You earn through teaching, travel, publishing and big-picture work. Your optimism is an asset; pair it with a plan.'},
+  {n: 'Capricorn', g: '♑', el: 'Earth', mo: 'Cardinal', ruler: 'saturn',
+    sun: 'Your drive is to build something that lasts and earns respect. You play the long game, and you grow by letting yourself enjoy the climb.',
+    moon: 'You feel safe when you are in control and responsible. You may hold feelings back until the work is done; structure is your comfort.',
+    rising: 'People meet you as composed, serious and capable. You come across as older than your years and someone to be taken seriously.',
+    money: 'Natural strategist with money. Long-term goals, steady compounding and reputation-building pay you most.'},
+  {n: 'Aquarius', g: '♒', el: 'Air', mo: 'Fixed', ruler: 'uranus',
+    sun: 'You are driven by the future and by freedom to be different. You see systems and better ways, and you grow by staying human while thinking big.',
+    moon: 'You process feelings at a little distance, through ideas and friendships. You need independence and to be accepted as you are.',
+    rising: 'People meet you as original, friendly and slightly unexpected. You come across as ahead of the curve.',
+    money: 'Tech, community and innovation are your earning zones. Unusual income paths suit you better than standard ladders.'},
+  {n: 'Pisces', g: '♓', el: 'Water', mo: 'Mutable', ruler: 'neptune',
+    sun: 'Your drive is connection to something bigger. Imagination, compassion and intuition are your strengths, and you grow by protecting your energy.',
+    moon: 'You absorb the moods around you. You need quiet, creativity and time alone to separate your feelings from everyone else\'s.',
+    rising: 'People meet you as gentle, dreamy and kind. You come across as someone easy to confide in.',
+    money: 'You earn through creativity, healing and care work. Clear boundaries and automated saving protect your generosity.'}
+];
+
+const PLANETS = {
+  sun: {n: 'Sun', g: '☉', m: 'your core self and life force'},
+  moon: {n: 'Moon', g: '☽', m: 'your emotional needs and instincts'},
+  mercury: {n: 'Mercury', g: '☿', m: 'how you think, learn and talk'},
+  venus: {n: 'Venus', g: '♀', m: 'what you love, value and attract'},
+  mars: {n: 'Mars', g: '♂', m: 'how you act, chase and assert yourself'},
+  jupiter: {n: 'Jupiter', g: '♃', m: 'where you grow and get lucky'},
+  saturn: {n: 'Saturn', g: '♄', m: 'where you build discipline and mastery'},
+  uranus: {n: 'Uranus', g: '♅', m: 'where you break the mould'},
+  neptune: {n: 'Neptune', g: '♆', m: 'where you dream and dissolve limits'},
+  pluto: {n: 'Pluto', g: '♇', m: 'where you transform and hold power'},
+  node: {n: 'North Node', g: '☊', m: 'the direction your life is growing towards'}
+};
+
+const SIGN_STYLE = {
+  Aries: 'boldly and first', Taurus: 'steadily and sensually', Gemini: 'curiously and in many directions', Cancer: 'protectively and from the heart',
+  Leo: 'warmly and visibly', Virgo: 'carefully and usefully', Libra: 'fairly and with grace', Scorpio: 'intensely and privately',
+  Sagittarius: 'freely and with big vision', Capricorn: 'strategically and for the long term', Aquarius: 'originally and for the collective', Pisces: 'intuitively and with compassion'
+};
+
+const HOUSES = ['self, body and first impressions', 'money, possessions and self-worth', 'communication, learning and neighbours', 'home, family and roots',
+  'creativity, romance and joy', 'work routines, health and service', 'partnerships and contracts', 'shared money, intimacy and transformation',
+  'travel, study and belief', 'career, reputation and public role', 'friends, networks and future goals', 'rest, the unconscious and retreat'];
+
+const TYPES = {
+  'Generator': {strategy: 'Wait to respond', signature: 'Satisfaction', notSelf: 'Frustration',
+    text: 'You have a steady, renewable life-force engine. Your best work comes from responding to what life puts in front of you, rather than forcing starts. When something lights up your gut, you can sustain it for a long time.',
+    work: 'Do work your body says yes to. Mastery through repetition is your path to income.'},
+  'Manifesting Generator': {strategy: 'Wait to respond, then inform', signature: 'Satisfaction and peace', notSelf: 'Frustration and anger',
+    text: 'You have sustainable energy plus speed. You respond to life, then move fast, often skipping steps and running several projects. Telling people before you act saves you a lot of friction.',
+    work: 'Multiple income streams and fast pivots suit you. Respond first, then move quickly and keep people informed.'},
+  'Manifestor': {strategy: 'Inform before you act', signature: 'Peace', notSelf: 'Anger',
+    text: 'You are designed to initiate. You start things that others then carry, and you work best in bursts with rest in between. Telling the people affected before you act clears your path.',
+    work: 'Start things, then hand them over. Freelance, founding and leading launches suit you more than steady grind.'},
+  'Projector': {strategy: 'Wait for the invitation', signature: 'Success', notSelf: 'Bitterness',
+    text: 'You are designed to guide others. You see people and systems deeply and can direct energy well, but you do not have a constant engine of your own. Recognition and invitation open the right doors.',
+    work: 'Get paid for insight, not hours. Advising, analysing and guiding systems suit you; rest is part of the job.'},
+  'Reflector': {strategy: 'Wait a lunar cycle before big decisions', signature: 'Surprise', notSelf: 'Disappointment',
+    text: 'You are rare (about 1% of people) and mirror the health of the people and places around you. Your environment matters more than anything, and time is your best decision tool.',
+    work: 'Choose your workplace and community very carefully. You can read a room or business better than anyone.'}
+};
+
+const AUTHORITY = {
+  'Emotional': 'Your clarity comes over time, not in the moment. Ride your emotional wave and decide once you feel calm about it. Sleep on big money decisions.',
+  'Sacral': 'Your gut knows instantly. Notice the body\'s "uh-huh" or "uhn-uh" to yes/no questions; it is more reliable than your reasoning.',
+  'Splenic': 'Your intuition speaks once, quietly, in the moment. Trust that first instinct about safety and timing; it does not repeat itself.',
+  'Ego Manifested': 'Listen to what you say you want when you speak freely. Your willpower and what your heart truly wants guide you.',
+  'Ego Projected': 'Ask whether you really want this and whether it is truly worth it to you. Your heart\'s will is your guide.',
+  'Self-Projected': 'Talk it through and listen to your own voice. Your truth becomes clear when you hear yourself say it.',
+  'Mental': 'Talk decisions through with trusted people and notice how different places feel. Clarity comes from your environment, not your head alone.',
+  'Lunar': 'Take about 28 days for big decisions. Talk it through as the moon moves through its cycle and notice what stays true.'
+};
+
+const LINES = {1: 'Investigator: needs solid foundations and research before feeling secure', 2: 'Natural: has innate gifts and needs time alone; others call them out',
+  3: 'Experimenter: learns through trial and error and discovers what works by doing', 4: 'Networker: opportunities come through friends and people already known',
+  5: 'Problem-solver: others project expectations onto them and look to them for practical fixes', 6: 'Role model: learns through experience early, then becomes a trusted example'};
+
+const CENTRES = {
+  head: ['Head', 'Consistent mental pressure and inspiration; you have reliable ways of asking questions.', 'You pick up other people\'s questions. Not every question is yours to answer.'],
+  ajna: ['Ajna', 'A fixed way of processing and thinking things through; you can be relied on for your perspective.', 'Flexible thinking; you can see many viewpoints. You do not need to be certain.'],
+  throat: ['Throat', 'Consistent way of speaking and getting things done; your voice has a recognisable style.', 'You adapt how you speak to the room. Let attention come to you rather than chasing it.'],
+  g: ['Identity (G)', 'A steady sense of who you are and where you are heading.', 'Your sense of self flows; places and people strongly shape your direction. Choose them carefully.'],
+  heart: ['Heart (Will)', 'Reliable willpower and a sense of your own value. Keep promises you actually want to keep.', 'Nothing to prove. Watch for over-promising or trying to prove your worth, including with money.'],
+  spleen: ['Spleen', 'Steady immune instinct and in-the-moment intuition about what is safe.', 'Sensitive to wellbeing around you. Watch for holding on to what is not good for you.'],
+  sacral: ['Sacral', 'Sustainable life-force energy for work you respond to.', 'You do not have a consistent work engine. Know when enough is enough, and rest.'],
+  solar: ['Solar Plexus', 'You move through emotional waves; clarity comes with time.', 'You feel others\' emotions strongly. Avoiding confrontation is a common pattern to notice.'],
+  root: ['Root', 'A consistent way of handling pressure and getting going.', 'You feel outside pressure intensely. Notice the urge to rush just to get rid of it.']
+};
+
+const GATE_NAMES = {1: 'Self-Expression', 2: 'Direction', 3: 'Ordering', 4: 'Formulisation', 5: 'Fixed Rhythms', 6: 'Friction', 7: 'The Role of the Self', 8: 'Contribution',
+  9: 'Focus', 10: 'Behaviour of the Self', 11: 'Ideas', 12: 'Caution', 13: 'The Listener', 14: 'Power Skills', 15: 'Extremes', 16: 'Skills', 17: 'Opinions',
+  18: 'Correction', 19: 'Wanting', 20: 'The Now', 21: 'The Hunter', 22: 'Openness', 23: 'Assimilation', 24: 'Rationalising', 25: 'Spirit of the Self',
+  26: 'The Egoist', 27: 'Caring', 28: 'The Game Player', 29: 'Perseverance', 30: 'Feelings', 31: 'Influence', 32: 'Continuity', 33: 'Privacy', 34: 'Power',
+  35: 'Change', 36: 'Crisis', 37: 'Friendship', 38: 'The Fighter', 39: 'Provocation', 40: 'Aloneness', 41: 'Contraction', 42: 'Growth', 43: 'Insight',
+  44: 'Alertness', 45: 'The Gatherer', 46: 'Determination', 47: 'Realising', 48: 'Depth', 49: 'Principles', 50: 'Values', 51: 'Shock', 52: 'Stillness',
+  53: 'Beginnings', 54: 'Ambition', 55: 'Spirit', 56: 'Stimulation', 57: 'Intuitive Clarity', 58: 'Vitality', 59: 'Intimacy', 60: 'Acceptance',
+  61: 'Mystery', 62: 'Details', 63: 'Doubt', 64: 'Confusion'};
+
+const LIFE_PATH = {1: 'The Initiator: independence, leadership, starting your own path.', 2: 'The Connector: partnership, sensitivity, bringing people together.',
+  3: 'The Communicator: creativity, words, joy and self-expression.', 4: 'The Builder: structure, hard work, foundations that last.',
+  5: 'The Explorer: freedom, change, adaptability and adventure.', 6: 'The Nurturer: care, responsibility, home and community.',
+  7: 'The Seeker: depth, research, inner wisdom and truth.', 8: 'The Powerhouse: ambition, money, authority and impact.',
+  9: 'The Humanitarian: compassion, completion, serving the bigger picture.', 11: 'Master 11, The Intuitive: insight, inspiration and spiritual sensitivity.',
+  22: 'Master 22, The Master Builder: big visions made real.', 33: 'Master 33, The Master Teacher: healing and uplifting others.'};
+
+const MOON_PHASES = [[0, 'New Moon', 'a starter: you begin cycles and act on instinct'], [45, 'Waxing Crescent', 'a striver: you push new things through resistance'],
+  [90, 'First Quarter', 'a builder: you take action and thrive on challenge'], [135, 'Waxing Gibbous', 'a refiner: you perfect and improve'],
+  [180, 'Full Moon', 'an illuminator: you bring things to fruition and into relationship'], [225, 'Waning Gibbous', 'a sharer: you teach and pass on what you know'],
+  [270, 'Last Quarter', 'a reformer: you question and rebuild'], [315, 'Balsamic', 'a visionary: you complete cycles and seed the future']];
+
+const ASPECTS = [[0, 'conjunct', 8, 'are fused, so they act as one force in you'], [60, 'sextile', 4, 'support each other whenever you make the effort'], [90, 'square', 6, 'create friction that pushes you to grow'], [120, 'trine', 6, 'work together easily, a natural talent'], [180, 'opposite', 8, 'pull in opposite directions, so balancing them is the lesson']];
+const KEYN = {sun: 'your identity', moon: 'your emotions', mercury: 'your mind', venus: 'your values and love life', mars: 'your drive', jupiter: 'your growth', saturn: 'your discipline', uranus: 'your need for freedom', neptune: 'your imagination', pluto: 'your power to transform', node: 'your life direction'};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const signOf = lon => SIGNS[Math.floor(rev(lon) / 30)];
+const fmt = lon => { const l = rev(lon), dg = Math.floor(l % 30), mn = Math.floor((l % 1) * 60); return dg + '°' + String(mn).padStart(2, '0') + '′ ' + SIGNS[Math.floor(l / 30)].n; };
+const T = s => s + '︎';
+let place = null, chart = null;
+
+// ---------- place search (Open-Meteo geocoding: free, no key, CORS ok) ----------
+async function findPlace() {
+  const q = $('place').value.trim();
+  $('placeNote').textContent = ''; $('placeSel').style.display = 'none'; place = null;
+  if (q.length < 2) { $('placeNote').textContent = 'Type a town or city first.'; return; }
+  $('placeNote').textContent = 'Searching…';
+  try {
+    const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=' + encodeURIComponent(q));
+    const j = await r.json();
+    const res = (j.results || []).filter(x => x.timezone);
+    if (!res.length) { $('placeNote').textContent = 'No match. Try the nearest bigger town.'; return; }
+    const sel = $('placeSel');
+    sel.innerHTML = res.map((x, i) => '<option value="' + i + '">' + esc([x.name, x.admin1, x.country].filter(Boolean).join(', ')) + '</option>').join('');
+    sel._res = res; sel.style.display = res.length > 1 ? 'block' : 'none';
+    pick(0);
+  } catch (e) { $('placeNote').textContent = 'Couldn\'t reach the place finder. Check your connection and try again.'; }
+}
+function pick(i) {
+  const x = $('placeSel')._res[i];
+  place = {name: [x.name, x.country].filter(Boolean).join(', '), lat: x.latitude, lon: x.longitude, tz: x.timezone};
+  $('placeNote').textContent = '✓ ' + place.name + ' · ' + place.tz;
+}
+
+// local wall-clock time in an IANA zone -> UTC Date (handles historical summer time)
+function tzOffset(ms, tz) {
+  const p = new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(new Date(ms));
+  const v = {}; p.forEach(o => v[o.type] = +o.value);
+  return Date.UTC(v.year, v.month - 1, v.day, v.hour % 24, v.minute, v.second) - Math.floor(ms / 1000) * 1000;
+}
+function localToUTC(y, mo, d, h, mi, tz) {
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  let utc = guess - tzOffset(guess, tz);
+  utc = guess - tzOffset(utc, tz);
+  return new Date(utc);
+}
+
+// ---------- build ----------
+function read() {
+  $('err').textContent = '';
+  const bd = $('bd').value, noTime = $('noTime').checked, bt = $('bt').value;
+  if (!bd) { $('err').textContent = 'Add your date of birth.'; return; }
+  if (!noTime && !bt) { $('err').textContent = 'Add your birth time, or tick "I don\'t know my birth time".'; return; }
+  if (!place) { $('err').textContent = 'Search for your place of birth and press Find.'; return; }
+  const [y, mo, d] = bd.split('-').map(Number), [h, mi] = (noTime ? '12:00' : bt).split(':').map(Number);
+  if (y < 1900 || y > 2099) { $('err').textContent = 'Please use a date between 1900 and 2099.'; return; }
+  const utc = localToUTC(y, mo, d, h, mi, place.tz);
+  const pos = positions(utc);
+  const hs = noTime ? null : houses(utc, place.lat, place.lon);
+  const hd = humanDesign(utc);
+  chart = {name: $('nm').value.trim(), y, mo, d, h, mi, noTime, utc, pos, hs, hd, lp: lifePath(y, mo, d), elong: rev(pos.moon - pos.sun)};
+  render();
+}
+
+function render() {
+  const c = chart, p = c.pos, hd = c.hd;
+  const sun = signOf(p.sun), moon = signOf(p.moon), rise = c.hs ? signOf(c.hs.asc) : null;
+  $('hello').textContent = (c.name ? c.name + ', y' : 'Y') + 'ou are a ' + sun.n + ' ' + hd.type + '.';
+  const ds = new Date(Date.UTC(c.y, c.mo - 1, c.d)).toLocaleDateString('en-GB', {timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric'});
+  $('born').textContent = 'Born ' + ds + (c.noTime ? ' (time unknown)' : ' at ' + String(c.h).padStart(2, '0') + ':' + String(c.mi).padStart(2, '0')) + ' in ' + place.name;
+  const phase = MOON_PHASES.filter(m => c.elong >= m[0]).pop();
+  const tiles = [['Sun', T(sun.g) + ' ' + sun.n, sun.el + ' · ' + sun.mo], ['Moon', T(moon.g) + ' ' + moon.n, moon.el + ' · ' + moon.mo],
+    ['Rising', rise ? T(rise.g) + ' ' + rise.n : 'Need time', rise ? rise.el + ' · ' + rise.mo : 'add a birth time'],
+    ['Energy type', hd.type, TYPES[hd.type].strategy], ['Profile', hd.profile, hd.angle], ['Authority', hd.authority, hd.definition + ' definition'],
+    ['Life path', String(c.lp), LIFE_PATH[c.lp].split(':')[0]], ['Birth moon', phase[1], Math.round(c.elong) + '° from the Sun']];
+  $('summary').innerHTML = tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + esc(t[1]) + '</div><div class="s">' + esc(t[2]) + '</div></div>').join('');
+  $('timeWarn').hidden = !c.noTime;
+
+  // table
+  const order = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'];
+  let tb = '';
+  if (c.hs) tb += '<tr><td class="g">AC</td><td>Rising</td><td>' + fmt(c.hs.asc) + '</td><td>1</td></tr><tr><td class="g">MC</td><td>Midheaven</td><td>' + fmt(c.hs.mc) + '</td><td>10</td></tr>';
+  order.forEach(k => tb += '<tr><td class="g">' + T(PLANETS[k].g) + '</td><td>' + PLANETS[k].n + '</td><td>' + fmt(p[k]) + '</td><td>' + (c.hs ? houseOf(p[k], c.hs.cusps) : '–') + '</td></tr>');
+  $('ptable').querySelector('tbody').innerHTML = tb;
+  $('houseSys').textContent = c.hs ? c.hs.system + ' houses · tropical zodiac' : 'Tropical zodiac · no houses without a birth time';
+  drawWheel($('wheel'), c);
+
+  // big three
+  let b3 = '<div class="reading"><span class="tag">SUN IN ' + sun.n.toUpperCase() + '</span><h3>Your core self</h3><p>' + sun.sun + '</p></div>';
+  b3 += '<div class="reading"><span class="tag">MOON IN ' + moon.n.toUpperCase() + '</span><h3>Your emotional needs</h3><p>' + moon.moon + '</p></div>';
+  b3 += rise ? '<div class="reading"><span class="tag">' + rise.n.toUpperCase() + ' RISING</span><h3>How people meet you</h3><p>' + rise.rising + '</p></div>'
+    : '<div class="reading"><span class="tag">RISING</span><h3>Add your birth time</h3><p>Your Rising sign needs your birth time. Check your birth certificate (Scottish ones list it) or ask family.</p></div>';
+  $('big3read').innerHTML = b3;
+
+  // planets
+  $('planetRead').innerHTML = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'].map(k => {
+    const s = signOf(p[k]), hNum = c.hs ? houseOf(p[k], c.hs.cusps) : null;
+    return '<div class="reading"><span class="tag">' + T(PLANETS[k].g) + ' ' + PLANETS[k].n.toUpperCase() + ' IN ' + s.n.toUpperCase() + (hNum ? ' · HOUSE ' + hNum : '') + '</span>'
+      + '<p>' + cap(PLANETS[k].m) + ', expressed ' + SIGN_STYLE[s.n] + '.' + (hNum ? ' This plays out most in ' + HOUSES[hNum - 1] + '.' : '') + '</p></div>';
+  }).join('');
+
+  // money
+  const venus = signOf(p.venus), jup = signOf(p.jupiter);
+  let mr = '';
+  if (c.hs) {
+    const h2 = signOf(c.hs.cusps[1]), mc = signOf(c.hs.mc);
+    mr += '<div class="reading"><span class="tag">2ND HOUSE IN ' + h2.n.toUpperCase() + '</span><h3>How you earn</h3><p>' + h2.money + '</p></div>';
+    mr += '<div class="reading"><span class="tag">MIDHEAVEN IN ' + mc.n.toUpperCase() + '</span><h3>Your public work</h3><p>Your career image leans ' + SIGN_STYLE[mc.n] + '. ' + mc.money.split('.')[0] + '.</p></div>';
+  } else mr += '<div class="reading"><span class="tag">SUN IN ' + sun.n.toUpperCase() + '</span><h3>How you earn</h3><p>' + sun.money + '</p></div>';
+  mr += '<div class="reading"><span class="tag">VENUS IN ' + venus.n.toUpperCase() + '</span><h3>What you value</h3><p>You value and attract things ' + SIGN_STYLE[venus.n] + '. Spend on what genuinely matches that, and the rest is easier to cut.</p></div>';
+  mr += '<div class="reading"><span class="tag">JUPITER IN ' + jup.n.toUpperCase() + '</span><h3>Where growth comes easily</h3><p>Opportunity tends to find you when you act ' + SIGN_STYLE[jup.n] + '.</p></div>';
+  mr += '<div class="reading"><span class="tag">' + hd.type.toUpperCase() + '</span><h3>Your energy at work</h3><p>' + TYPES[hd.type].work + '</p></div>';
+  $('moneyRead').innerHTML = mr;
+
+  // aspects
+  const ks = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], asp = [];
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+    let dif = Math.abs(rev(p[ks[i]] - p[ks[j]])); if (dif > 180) dif = 360 - dif;
+    for (const a of ASPECTS) { const orb = Math.abs(dif - a[0]); if (orb <= a[2] * (ks[i] === 'sun' || ks[i] === 'moon' ? 1 : 0.75)) asp.push({a: ks[i], b: ks[j], t: a, orb}); }
+  }
+  asp.sort((x, y) => x.orb - y.orb);
+  $('aspRead').innerHTML = asp.slice(0, 8).map(x => '<div class="reading"><span class="tag">' + T(PLANETS[x.a].g) + ' ' + x.t[1].toUpperCase() + ' ' + T(PLANETS[x.b].g) + ' · ORB ' + x.orb.toFixed(1) + '°</span><p><b style="color:var(--text)">' + PLANETS[x.a].n + ' ' + x.t[1] + ' ' + PLANETS[x.b].n + ':</b> ' + cap(KEYN[x.a]) + ' and ' + KEYN[x.b] + ' ' + x.t[3] + '.</p></div>').join('') || '<p style="color:var(--muted)">No tight major aspects.</p>';
+
+  // human design
+  const ty = TYPES[hd.type], lines = hd.profile.split('/');
+  $('hdRead').innerHTML = '<div class="reading"><span class="tag">TYPE</span><h3>' + hd.type + '</h3><p>' + ty.text + '</p><div class="chips"><span>Strategy: ' + ty.strategy + '</span><span>Feels right: ' + ty.signature + '</span><span>Warning sign: ' + ty.notSelf + '</span></div></div>'
+    + '<div class="reading"><span class="tag">AUTHORITY</span><h3>' + hd.authority + '</h3><p>' + AUTHORITY[hd.authority] + '</p></div>'
+    + '<div class="reading"><span class="tag">PROFILE ' + hd.profile + '</span><h3>' + LINES[lines[0]].split(':')[0] + ' / ' + LINES[lines[1]].split(':')[0] + '</h3><p>Conscious side: ' + LINES[lines[0]].split(': ')[1] + '. Body side: ' + LINES[lines[1]].split(': ')[1] + '.</p></div>'
+    + '<div class="reading"><span class="tag">INCARNATION CROSS</span><h3>' + hd.angle + ' · gates ' + hd.cross.slice(0, 2).join('/') + ' | ' + hd.cross.slice(2).join('/') + '</h3><p>Your life theme is built from ' + GATE_NAMES[hd.cross[0]] + ', ' + GATE_NAMES[hd.cross[1]] + ', ' + GATE_NAMES[hd.cross[2]] + ' and ' + GATE_NAMES[hd.cross[3]] + '.</p></div>';
+  $('centreRead').innerHTML = Object.keys(CENTRES).map(k => { const def = hd.defined.includes(k), cc = CENTRES[k];
+    return '<div class="reading"><span class="tag" style="color:' + (def ? 'var(--gold)' : 'var(--dim)') + '">' + (def ? 'DEFINED' : 'OPEN') + '</span><h3>' + cc[0] + '</h3><p>' + (def ? cc[1] : cc[2]) + '</p></div>'; }).join('');
+  $('chanRead').innerHTML = hd.channels.length ? hd.channels.map(ch => '<div class="reading"><span class="tag">CHANNEL ' + ch.a + '–' + ch.b + '</span><h3>The channel of ' + ch.name + '</h3><p>Links your ' + CENTRES[ch.ca][0] + ' and ' + CENTRES[ch.cb][0] + ' centres through ' + GATE_NAMES[ch.a] + ' and ' + GATE_NAMES[ch.b] + '. This is a fixed, reliable part of how you operate.</p></div>').join('')
+    : '<p style="color:var(--muted)">No complete channels. As a Reflector you sample everyone\'s energy, and your gates below show your own flavour.</p>';
+  const names = {sun: 'Sun', earth: 'Earth', moon: 'Moon', northNode: 'North Node', southNode: 'South Node', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto'};
+  $('actTable').querySelector('tbody').innerHTML = Object.keys(names).map(k => '<tr><td>' + names[k] + '</td><td>' + hd.personality[k].gate + '.' + hd.personality[k].line + ' <span style="color:var(--dim)">' + GATE_NAMES[hd.personality[k].gate] + '</span></td><td>' + hd.design[k].gate + '.' + hd.design[k].line + ' <span style="color:var(--dim)">' + GATE_NAMES[hd.design[k].gate] + '</span></td></tr>').join('');
+  drawBody($('body'), hd);
+
+  $('numRead').innerHTML = '<div class="reading"><span class="tag">LIFE PATH ' + c.lp + '</span><h3>' + LIFE_PATH[c.lp].split(':')[0] + '</h3><p>' + LIFE_PATH[c.lp].split(': ')[1] + ' Worked out by adding the digits of your birth date until one digit is left (11, 22 and 33 are kept).</p></div>'
+    + '<div class="reading"><span class="tag">BIRTH MOON · ' + Math.round(c.elong) + '°</span><h3>Born under a ' + phase[1] + '</h3><p>The Moon was ' + Math.round(c.elong) + '° ahead of the Sun when you were born. In the lunar-phase tradition this marks you as ' + phase[2] + '. Track your money rhythm on <a href="/moon">Money Moon</a>.</p></div>';
+
+  $('result').style.display = 'block';
+  $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ---------- wheel ----------
+function drawWheel(svg, c, opts) {
+  const cx = 180, cy = 180, asc = c.hs ? c.hs.asc : 0, p = c.pos;
+  const ang = lon => (180 + (rev(lon) - asc)) * Math.PI / 180;
+  const pt = (lon, r) => [cx + r * Math.cos(ang(lon)), cy - r * Math.sin(ang(lon))];
+  let s = '<circle cx="180" cy="180" r="172" fill="#13152A" stroke="#3A3F68"/><circle cx="180" cy="180" r="142" fill="none" stroke="#3A3F68"/><circle cx="180" cy="180" r="78" fill="#0B0C16" stroke="#262A4A"/>';
+  for (let i = 0; i < 12; i++) {
+    const [x1, y1] = pt(i * 30, 142), [x2, y2] = pt(i * 30, 172), [tx, ty] = pt(i * 30 + 15, 157);
+    const col = ['#E08A6E', '#B9C98A', '#9CC3E6', '#9AA3E8'][i % 4];
+    s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#3A3F68"/><text x="' + tx + '" y="' + ty + '" fill="' + col + '" font-size="15" text-anchor="middle" dominant-baseline="central">' + T(SIGNS[i].g) + '</text>';
+  }
+  if (c.hs) c.hs.cusps.forEach((cu, i) => {
+    const [x1, y1] = pt(cu, 78), [x2, y2] = pt(cu, 142), [tx, ty] = pt(cu + rev(c.hs.cusps[(i + 1) % 12] - cu) / 2, 88);
+    const ax = i % 3 === 0;
+    s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (ax ? '#E3C27A' : '#262A4A') + '" stroke-width="' + (ax ? 1.6 : 1) + '"/><text x="' + tx + '" y="' + ty + '" fill="#6E6A8E" font-size="9" text-anchor="middle" dominant-baseline="central">' + (i + 1) + '</text>';
+  });
+  // aspect lines
+  const ks = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+    let dif = Math.abs(rev(p[ks[i]] - p[ks[j]])); if (dif > 180) dif = 360 - dif;
+    for (const a of ASPECTS) if (a[0] > 0 && Math.abs(dif - a[0]) <= a[2] * 0.75) {
+      const [x1, y1] = pt(p[ks[i]], 76), [x2, y2] = pt(p[ks[j]], 76);
+      s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (a[0] === 90 || a[0] === 180 ? '#E08A6E' : '#7FA8E0') + '" stroke-opacity=".55" stroke-width="1"/>';
+    }
+  }
+  // planets, spread when crowded
+  const items = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'].map(k => ({k, lon: rev(p[k]), d: rev(p[k])})).sort((a, b) => a.lon - b.lon);
+  for (let pass = 0; pass < 6; pass++) for (let i = 0; i < items.length; i++) {
+    const a = items[i], b = items[(i + 1) % items.length]; let gap = rev(b.d - a.d);
+    if (gap < 9) { const push = (9 - gap) / 2; a.d = rev(a.d - push); b.d = rev(b.d + push); }
+  }
+  items.forEach(it => {
+    const [px, py] = pt(it.d, 116), [mx, my] = pt(it.lon, 142), [nx, ny] = pt(it.lon, 132);
+    s += '<line x1="' + mx + '" y1="' + my + '" x2="' + nx + '" y2="' + ny + '" stroke="#E3C27A"/><text x="' + px + '" y="' + py + '" fill="#EDE6D2" font-size="16" text-anchor="middle" dominant-baseline="central">' + T(PLANETS[it.k].g) + '</text>';
+  });
+  if (c.hs) { const [ax, ay] = pt(c.hs.asc, 64), [mx, my] = pt(c.hs.mc, 64);
+    s += '<text x="' + ax + '" y="' + ay + '" fill="#E3C27A" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="central">AC</text><text x="' + mx + '" y="' + my + '" fill="#E3C27A" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="central">MC</text>'; }
+  svg.innerHTML = s;
+  return s;
+}
+
+// ---------- bodygraph ----------
+const CPOS = {head: [170, 40], ajna: [170, 114], throat: [170, 198], g: [170, 294], heart: [244, 326], spleen: [46, 396], sacral: [170, 410], solar: [294, 396], root: [170, 486]};
+const VIA = {'sacral|throat': [118, 294]};
+function centreShape(k, def) {
+  const [x, y] = CPOS[k], f = def ? '#E3C27A' : '#13152A', st = def ? '#E3C27A' : '#5A5F8A';
+  const poly = pts => '<polygon points="' + pts.map(q => q.join(',')).join(' ') + '" fill="' + f + '" stroke="' + st + '" stroke-width="1.6"/>';
+  switch (k) {
+    case 'head': return poly([[x, y - 26], [x - 28, y + 20], [x + 28, y + 20]]);
+    case 'ajna': return poly([[x - 28, y - 20], [x + 28, y - 20], [x, y + 26]]);
+    case 'throat': case 'sacral': case 'root': return '<rect x="' + (x - 26) + '" y="' + (y - 26) + '" width="52" height="52" rx="6" fill="' + f + '" stroke="' + st + '" stroke-width="1.6"/>';
+    case 'g': return poly([[x, y - 34], [x + 34, y], [x, y + 34], [x - 34, y]]);
+    case 'heart': return poly([[x, y - 16], [x + 18, y + 14], [x - 18, y + 14]]);
+    case 'spleen': return poly([[x - 22, y - 30], [x + 28, y], [x - 22, y + 30]]);
+    case 'solar': return poly([[x + 22, y - 30], [x - 28, y], [x + 22, y + 30]]);
+  }
+}
+function drawBody(svg, hd) {
+  const pg = new Set(Object.values(hd.personality).map(a => a.gate)), dg = new Set(Object.values(hd.design).map(a => a.gate));
+  const col = g => pg.has(g) && dg.has(g) ? '#E3C27A' : pg.has(g) ? '#EDE6D2' : dg.has(g) ? '#E08A6E' : '#262A4A';
+  const pairs = {};
+  CHANNELS.forEach(([a, b]) => { const key = [GATE_CENTRE_JS[a], GATE_CENTRE_JS[b]].sort().join('|'); (pairs[key] = pairs[key] || []).push([a, b]); });
+  let s = '';
+  for (const key in pairs) {
+    const list = pairs[key];
+    list.forEach(([a, b], i) => {
+      const [x1, y1] = CPOS[GATE_CENTRE_JS[a]], [x2, y2] = CPOS[GATE_CENTRE_JS[b]];
+      const len = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / len, ny = (x2 - x1) / len, off = (i - (list.length - 1) / 2) * 8;
+      const ax = x1 + nx * off, ay = y1 + ny * off, bx = x2 + nx * off, by = y2 + ny * off;
+      const [mx, my] = VIA[key] || [(ax + bx) / 2, (ay + by) / 2];
+      s += '<line x1="' + ax + '" y1="' + ay + '" x2="' + mx + '" y2="' + my + '" stroke="' + col(a) + '" stroke-width="4" stroke-linecap="round"/>';
+      s += '<line x1="' + mx + '" y1="' + my + '" x2="' + bx + '" y2="' + by + '" stroke="' + col(b) + '" stroke-width="4" stroke-linecap="round"/>';
+    });
+  }
+  for (const k in CPOS) s += centreShape(k, hd.defined.includes(k));
+  svg.innerHTML = s;
+}
+const GATE_CENTRE_JS = {}; for (const c in CENTRE_GATES) for (const g of CENTRE_GATES[c]) GATE_CENTRE_JS[g] = c;
+
+// ---------- Life Stamp card 1080 x 1350 ----------
+async function stampCode(c) {
+  const str = c.utc.toISOString() + '|' + place.lat.toFixed(3) + '|' + place.lon.toFixed(3);
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return [...new Uint8Array(b)].slice(0, 4).map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase(); }
+  catch (e) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(16).toUpperCase().padStart(8, '0'); }
+}
+async function shareCard() {
+  if (!chart) return;
+  try { await document.fonts.ready; } catch (e) {}
+  const c = chart, hd = c.hd, cv = $('cv'), x = cv.getContext('2d'), W = 1080, H = 1350, M = 80;
+  const g = x.createRadialGradient(900, -100, 60, 900, -100, 1250); g.addColorStop(0, '#2C2A66'); g.addColorStop(1, '#0B0C16');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(237,230,210,' + (0.12 + (i % 5) * 0.07) + ')'; x.fillRect((i * 211) % W, (i * 397) % H, 2, 2); }
+  // border stamp frame
+  x.strokeStyle = 'rgba(227,194,122,.55)'; x.lineWidth = 2; x.strokeRect(40, 40, W - 80, H - 80);
+  x.setLineDash([6, 8]); x.strokeRect(52, 52, W - 104, H - 104); x.setLineDash([]);
+  const code = await stampCode(c);
+  x.textAlign = 'left'; x.fillStyle = '#E3C27A'; x.font = '500 28px "JetBrains Mono", monospace'; x.fillText('// LIFE STAMP', M, 125);
+  x.textAlign = 'right'; x.fillText('#' + code.slice(0, 4) + '-' + code.slice(4), W - M, 125);
+  x.textAlign = 'left'; x.fillStyle = '#EEEBF6'; x.font = '600 78px "Space Grotesk", sans-serif';
+  x.fillText((c.name || 'My chart').slice(0, 18), M, 220);
+  x.fillStyle = '#BCB8D2'; x.font = '400 30px Inter, sans-serif';
+  const sun = signOf(c.pos.sun);
+  x.fillText($('showDate').checked ? 'Born ' + String(c.d).padStart(2, '0') + '.' + String(c.mo).padStart(2, '0') + '.' + c.y + ' · ' + sun.n + ' ' + hd.type : sun.n + ' · ' + hd.type, M, 270);
+  // wheel
+  const img = new Image(), svgStr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="560" height="560">' + drawWheel(document.createElementNS('http://www.w3.org/2000/svg', 'svg'), c) + '</svg>';
+  await new Promise(res => { img.onload = res; img.onerror = res; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr); });
+  try { x.drawImage(img, (W - 520) / 2, 305, 520, 520); } catch (e) {}
+  // tiles
+  const moon = signOf(c.pos.moon), rise = c.hs ? signOf(c.hs.asc) : null, phase = MOON_PHASES.filter(m => c.elong >= m[0]).pop();
+  const tiles = [['SUN', sun.n], ['MOON', moon.n], ['RISING', rise ? rise.n : '—'], ['TYPE', hd.type.replace('Manifesting ', 'Manif. ')], ['PROFILE · AUTH', hd.profile + ' · ' + ({'Ego Manifested': 'Ego', 'Ego Projected': 'Ego', 'Self-Projected': 'Self'}[hd.authority] || hd.authority)], ['LIFE PATH', c.lp + ' · ' + phase[1]]];
+  const tw = (W - 2 * M - 2 * 20) / 3, th = 118;
+  tiles.forEach((t, i) => {
+    const tx = M + (i % 3) * (tw + 20), ty = 860 + Math.floor(i / 3) * (th + 20);
+    x.fillStyle = 'rgba(26,29,54,.92)'; x.strokeStyle = '#3A3F68'; x.lineWidth = 1.5;
+    x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, th, 16) : x.rect(tx, ty, tw, th); x.fill(); x.stroke();
+    x.textAlign = 'left'; x.fillStyle = '#9792B4'; x.font = '500 20px "JetBrains Mono", monospace'; x.fillText(t[0], tx + 22, ty + 42);
+    x.fillStyle = '#EEEBF6'; let fs = 34; x.font = '600 ' + fs + 'px "Space Grotesk", sans-serif';
+    while (x.measureText(t[1]).width > tw - 40 && fs > 20) { fs -= 2; x.font = '600 ' + fs + 'px "Space Grotesk", sans-serif'; }
+    x.fillText(t[1], tx + 22, ty + 88);
+  });
+  x.fillStyle = '#E3C27A'; x.fillRect(M, H - 185, W - 2 * M, 3);
+  x.textAlign = 'left'; x.fillStyle = '#EEEBF6'; x.font = '600 34px "Space Grotesk", sans-serif';
+  x.fillText('Read yours: shana-portfolio-reqv.vercel.app/lifestamp', M, H - 125);
+  x.fillStyle = '#9792B4'; x.font = '400 24px Inter, sans-serif';
+  x.fillText('Real planet positions at the moment of birth.', M, H - 85);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  const file = new File([blob], 'my-life-stamp.png', {type: 'image/png'});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'My Life Stamp'}); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-life-stamp.png';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+$('findPlace').addEventListener('click', findPlace);
+$('place').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findPlace(); } });
+$('place').addEventListener('input', () => { place = null; $('placeNote').textContent = ''; });
+$('placeSel').addEventListener('change', e => pick(+e.target.value));
+$('noTime').addEventListener('change', e => { $('bt').disabled = e.target.checked; });
+$('go').addEventListener('click', read);
+$('share').addEventListener('click', shareCard);
+</script>
+</body>
+</html>
