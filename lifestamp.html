@@ -111,6 +111,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;font
 <p id="timeWarn" style="color:var(--dim);font-size:14px;margin:0" hidden>No birth time, so Rising sign and houses are left out and your Moon could be a few degrees either side.</p>
 <div class="row"><button class="btn" id="share" type="button">Save my Life Stamp card</button>
 <label class="check" style="margin:0"><input type="checkbox" id="showDate"> Show birth date on card</label></div>
+<div class="row" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)"><a class="btn" id="rootmap" href="https://tally.so/r/3yAPK8" style="text-decoration:none;background:var(--rust)">Book my Root Map with this chart</a>
+<span style="color:var(--dim);font-size:14px;flex:1 1 240px">Want this decoded in real detail? Shana reads your chart against your real patterns and gives you a plan. This button sends your chart results (not your birth details) to her booking form.</span></div>
 </div>
 
 <div class="panel">
@@ -155,7 +157,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;font
 <details><summary>Is this a real calculation?</summary><p>Yes. The page works out where the Sun, Moon and every planet were at your exact moment of birth, using published astronomical formulas. I checked them against real sky events (eclipses, planet alignments and sign changes) and they land within a few hundredths of a degree.</p></details>
 <details><summary>What is Human Design?</summary><p>A modern system (from 1987) that blends astrology, the I Ching, the chakras and other traditions. It uses your birth moment and a second moment about 88 days earlier, when the Sun was 88 degrees back, to map 64 "gates" onto a body chart.</p></details>
 <details><summary>Why does my birth time matter?</summary><p>The Rising sign changes about every two hours and the Moon moves about half a degree an hour. Without a time you still get most of your chart, just not your Rising sign or houses.</p></details>
-<details><summary>Is my data saved?</summary><p>No. Everything is worked out on your device. The only thing sent anywhere is the place name you search, to a free place-finder (Open-Meteo) to get the map coordinates and time zone.</p></details>
+<details><summary>Is my data saved?</summary><p>No. Everything is worked out on your device. The only thing sent anywhere is the place name you search, to a free place-finder (Open-Meteo) to get the map coordinates and time zone. If you choose to book a Root Map, the booking button sends your chart results (signs and Human Design labels, not your birth date, time or place) to that form.</p></details>
 <details><summary>Should I make decisions from this?</summary><p>Use it as a mirror for reflection, not a prediction. Astrology and Human Design aren't scientifically proven to predict personality or the future. Never make money, health or legal decisions from a chart.</p></details>
 </section>
 </main>
@@ -647,6 +649,10 @@ function render() {
     ['Life path', String(c.lp), LIFE_PATH[c.lp].split(':')[0]], ['Birth moon', phase[1], Math.round(c.elong) + '° from the Sun']];
   $('summary').innerHTML = tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + esc(t[1]) + '</div><div class="s">' + esc(t[2]) + '</div></div>').join('');
   $('timeWarn').hidden = !c.noTime;
+  $('rootmap').href = 'https://tally.so/r/3yAPK8?' + new URLSearchParams({
+    sun: sun.n, moon: moon.n, rising: rise ? rise.n : 'unknown', hdtype: hd.type,
+    profile: hd.profile, authority: hd.authority, lifepath: String(c.lp), source: 'lifestamp'
+  }).toString();
 
   // table
   const order = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'];
