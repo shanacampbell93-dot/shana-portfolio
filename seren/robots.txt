@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://seren-fund.vercel.app/sitemap.xml

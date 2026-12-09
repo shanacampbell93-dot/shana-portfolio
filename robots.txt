@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shana-portfolio-reqv.vercel.app/sitemap.xml
