@@ -1,0 +1,13 @@
+# Ascent Spheres site (www.ascentspheres.store)
+# Netlify base directory: ascent  ·  publish directory: ascent
+[build]
+  publish = "."
+  # Only build when files in this folder changed, so portfolio pushes
+  # don't spend Netlify credits.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[[redirects]]
+  from = "https://ascentspheres.store/*"
+  to = "https://www.ascentspheres.store/:splat"
+  status = 301
+  force = true
